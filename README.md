@@ -36,6 +36,19 @@ python3 scripts/archive_education_source.py mineduc_school_directory
 | `data/processed/educacion.geojson` | Puntos de colegios, jardines infantiles, universidades e institutos (`categoria`), deduplicados por nombre | ~6.600 | OpenStreetMap (`scripts/fetch_education_parks.py`) |
 | `data/processed/areas_verdes.geojson` | Puntos (centro) de parques y jardines con nombre | ~2.550 | OpenStreetMap (`scripts/fetch_education_parks.py`) |
 
+### Carga en Supabase
+
+`scripts/build_amenity_places_sql.py` convierte Metro, supermercados, salud,
+educación y áreas verdes en un SQL para `psql` que reemplaza cada dataset en la
+tabla `public.amenity_places` (migración del repo web
+`supabase/migrations/20261201120000_create_amenity_places.sql`) dentro de una
+sola transacción. `--dry-run` termina en `ROLLBACK`.
+
+```sh
+python3 scripts/build_amenity_places_sql.py --dry-run > /tmp/amenity_places.sql
+psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f /tmp/amenity_places.sql
+```
+
 Para límites de comuna/región (no amenities, pero útil para agregación
 espacial), ver el repo hermano
 [Chile-GeoJSON](https://github.com/sbsepul/Chile-GeoJSON) — no se duplica
