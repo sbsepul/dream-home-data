@@ -33,8 +33,8 @@ python3 scripts/archive_education_source.py mineduc_school_directory
 | `data/processed/supermercados.geojson` | Puntos, clasificados por tamaño (`grande`/`mediano`/`chico`) | ~830 | OpenStreetMap |
 | `data/processed/malls.geojson` | Puntos, clasificados por tamaño (`grande`/`mediano`/`chico`) | ~230 | OpenStreetMap |
 | `data/processed/autopistas.geojson` | Líneas, segmentadas por tramo (comportamiento normal de OSM) | ~4000 | OpenStreetMap |
-| `data/processed/educacion.geojson` | Puntos de colegios, jardines infantiles, universidades e institutos (`categoria`), deduplicados por nombre | — | OpenStreetMap (`scripts/fetch_education_parks.py`) |
-| `data/processed/areas_verdes.geojson` | Puntos (centro) de parques y jardines con nombre | — | OpenStreetMap (`scripts/fetch_education_parks.py`) |
+| `data/processed/educacion.geojson` | Puntos de colegios, jardines infantiles, universidades e institutos (`categoria`), deduplicados por nombre | ~6.600 | OpenStreetMap (`scripts/fetch_education_parks.py`) |
+| `data/processed/areas_verdes.geojson` | Puntos (centro) de parques y jardines con nombre | ~2.550 | OpenStreetMap (`scripts/fetch_education_parks.py`) |
 
 Para límites de comuna/región (no amenities, pero útil para agregación
 espacial), ver el repo hermano
