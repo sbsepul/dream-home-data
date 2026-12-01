@@ -38,11 +38,20 @@ python3 scripts/archive_education_source.py mineduc_school_directory
 
 ### Carga en Supabase
 
-`scripts/build_amenity_places_sql.py` convierte Metro, supermercados, salud,
-educación y áreas verdes en un SQL para `psql` que reemplaza cada dataset en la
-tabla `public.amenity_places` (migración del repo web
-`supabase/migrations/20261201120000_create_amenity_places.sql`) dentro de una
-sola transacción. `--dry-run` termina en `ROLLBACK`.
+`sources/amenity_places.json` declara qué se carga en `public.amenity_places`
+(migración del repo web `supabase/migrations/20261201120000_create_amenity_places.sql`):
+tipos (`kinds`, lo que la app mide), categorías de cada fuente y datasets
+(GeoJSON de puntos o CSV con `lat`/`lng`). `scripts/build_amenity_places_sql.py`
+arma un SQL transaccional para `psql`:
+
+- `--mode replace` (por defecto): el archivo es la foto completa; actualiza lo
+  que cambió, agrega lo nuevo, borra lo que ya no viene y conserva los ids.
+- `--mode upsert`: sólo agrega o actualiza.
+- `--file DATASET=RUTA`: carga una versión nueva sin moverla a `data/processed`.
+- `--dry-run`: termina en `ROLLBACK`.
+
+Un tipo nuevo de lugar (p. ej. gimnasios) es una entrada en `kinds`,
+`categories` y `datasets`; no necesita migración.
 
 ```sh
 python3 scripts/build_amenity_places_sql.py --dry-run > /tmp/amenity_places.sql

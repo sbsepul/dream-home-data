@@ -1,0 +1,81 @@
+{
+  "_doc": "Qué se carga en public.amenity_places de Supabase. Un tipo nuevo de lugar: agregar su 'kind', sus 'categories' y un dataset; scripts/build_amenity_places_sql.py lo crea o actualiza sin migración.",
+  "kinds": [
+    { "code": "metro", "label": "Estación de Metro", "count_radius_m": 1000 },
+    { "code": "supermarket", "label": "Supermercado", "count_radius_m": 1000 },
+    { "code": "health", "label": "Salud", "count_radius_m": 1000 },
+    { "code": "school", "label": "Colegio o jardín infantil", "count_radius_m": 1000 },
+    { "code": "university", "label": "Universidad o instituto", "count_radius_m": 1000 },
+    { "code": "park", "label": "Área verde", "count_radius_m": 1000 }
+  ],
+  "categories": [
+    { "code": "metro", "kind": "metro", "label": "Estación de Metro" },
+    { "code": "supermercado", "kind": "supermarket", "label": "Supermercado" },
+    { "code": "salud", "kind": "health", "label": "Establecimiento de salud" },
+    { "code": "colegio", "kind": "school", "label": "Colegio" },
+    { "code": "jardin_infantil", "kind": "school", "label": "Jardín infantil" },
+    { "code": "universidad", "kind": "university", "label": "Universidad" },
+    { "code": "instituto", "kind": "university", "label": "Instituto" },
+    { "code": "parque", "kind": "park", "label": "Parque" },
+    { "code": "jardin", "kind": "park", "label": "Jardín" }
+  ],
+  "datasets": [
+    {
+      "name": "metro_estaciones.geojson",
+      "path": "data/processed/metro_estaciones.geojson",
+      "source": "GTFS DTPM",
+      "license": "Datos abiertos DTPM",
+      "category": "metro",
+      "identity": [{ "source": "gtfs_dtpm", "property": "nombre" }],
+      "attributes": ["stop_ids"]
+    },
+    {
+      "name": "supermercados.geojson",
+      "path": "data/processed/supermercados.geojson",
+      "source": "OpenStreetMap",
+      "license": "ODbL 1.0",
+      "category": "supermercado",
+      "identity": [{ "source": "osm", "osm": true }],
+      "attributes": ["tamano", "tamano_metodo"]
+    },
+    {
+      "name": "salud.geojson",
+      "path": "data/processed/salud.geojson",
+      "source": "MINSAL/DEIS + OpenStreetMap",
+      "license": "CC0 1.0 (MINSAL) y ODbL 1.0 (OSM)",
+      "category": "salud",
+      "identity": [
+        { "source": "minsal_deis", "property": "codigo_establecimiento" },
+        { "source": "osm", "osm": true }
+      ],
+      "attributes": [
+        "procedencia",
+        "tipo_establecimiento",
+        "nivel_atencion",
+        "nivel_complejidad",
+        "tiene_urgencia",
+        "sistema_salud",
+        "comuna",
+        "tamano"
+      ]
+    },
+    {
+      "name": "educacion.geojson",
+      "path": "data/processed/educacion.geojson",
+      "source": "OpenStreetMap",
+      "license": "ODbL 1.0",
+      "category_property": "categoria",
+      "identity": [{ "source": "osm", "osm": true }],
+      "attributes": ["operador"]
+    },
+    {
+      "name": "areas_verdes.geojson",
+      "path": "data/processed/areas_verdes.geojson",
+      "source": "OpenStreetMap",
+      "license": "ODbL 1.0",
+      "category_property": "categoria",
+      "identity": [{ "source": "osm", "osm": true }],
+      "attributes": []
+    }
+  ]
+}
