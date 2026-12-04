@@ -49,6 +49,8 @@ arma un SQL transaccional para `psql`:
 - `--mode upsert`: sólo agrega o actualiza.
 - `--file DATASET=RUTA`: carga una versión nueva sin moverla a `data/processed`.
 - `--dry-run`: termina en `ROLLBACK`.
+- `--plain`: SQL sin comandos de `psql` (INSERT por lotes), para clientes como
+  `supabase db query --linked -f`.
 
 Un tipo nuevo de lugar (p. ej. gimnasios) es una entrada en `kinds`,
 `categories` y `datasets`; no necesita migración.

@@ -161,12 +161,36 @@ def dataset_version(dataset: dict, manifest: dict, content: bytes) -> str:
     return dataset.get("version") or entry.get("version") or f"sha256:{hashlib.sha256(content).hexdigest()[:12]}"
 
 
-def build_sql(registry: dict, loads: list[dict], mode: str, dry_run: bool) -> str:
-    buffer = io.StringIO()
-    writer = csv.writer(buffer, lineterminator="\n")
-    for load in loads:
-        for row in load["rows"]:
+INSERT_BATCH = 500
+
+
+def staging_rows_sql(rows: list[tuple], plain: bool) -> list[str]:
+    """Staging data: a `COPY ... FROM STDIN` block for psql, or batched INSERTs for clients
+    that only run plain SQL (e.g. `supabase db query --linked`)."""
+    columns = ", ".join(STAGING_COLUMNS)
+    if not plain:
+        buffer = io.StringIO()
+        writer = csv.writer(buffer, lineterminator="\n")
+        for row in rows:
             writer.writerow(["" if value is None else value for value in row])
+        return [
+            f"copy amenity_places_staging ({columns}) from stdin with (format csv);",
+            buffer.getvalue() + "\\.",
+        ]
+    statements = []
+    for start in range(0, len(rows), INSERT_BATCH):
+        values = ",\n  ".join(
+            "(" + ", ".join(sql_literal(value) for value in row) + ")"
+            for row in rows[start : start + INSERT_BATCH]
+        )
+        statements.append(f"insert into amenity_places_staging ({columns}) values\n  {values};")
+    return statements
+
+
+def build_sql(
+    registry: dict, loads: list[dict], mode: str, dry_run: bool, plain: bool = False
+) -> str:
+    rows = [row for load in loads for row in load["rows"]]
 
     kinds = ",\n  ".join(
         f"({sql_literal(k['code'])}, {sql_literal(k['label'])}, {int(k.get('count_radius_m', 1000))})"
@@ -194,7 +218,7 @@ def build_sql(registry: dict, loads: list[dict], mode: str, dry_run: bool) -> st
     names = ", ".join(sql_literal(load["name"]) for load in loads)
 
     lines = [
-        "\\set ON_ERROR_STOP on",
+        *([] if plain else ["\\set ON_ERROR_STOP on"]),
         "begin;",
         "insert into public.amenity_kinds (code, label, count_radius_m) values",
         f"  {kinds}",
@@ -206,8 +230,7 @@ def build_sql(registry: dict, loads: list[dict], mode: str, dry_run: bool) -> st
         "  dataset text, category text, name text, country_code text, source text,",
         "  source_ref text, attributes jsonb, lng double precision, lat double precision",
         ") on commit drop;",
-        f"copy amenity_places_staging ({', '.join(STAGING_COLUMNS)}) from stdin with (format csv);",
-        buffer.getvalue() + "\\.",
+        *staging_rows_sql(rows, plain),
         "insert into public.amenity_datasets (name, source, license, version, checksum_sha256) values",
         f"  {datasets}",
         "on conflict (name) do update set source = excluded.source, license = excluded.license,",
@@ -259,6 +282,11 @@ def main() -> None:
     )
     parser.add_argument("--mode", choices=("replace", "upsert"), default="replace")
     parser.add_argument("--dry-run", action="store_true", help="terminar en ROLLBACK")
+    parser.add_argument(
+        "--plain",
+        action="store_true",
+        help="SQL sin comandos de psql (INSERT por lotes), p. ej. para supabase db query",
+    )
     args = parser.parse_args()
 
     registry = load_registry(args.registry)
@@ -291,7 +319,7 @@ def main() -> None:
         dropped = ", ".join(f"{k} {v}" for k, v in skipped.items() if v) or "ninguno descartado"
         print(f"{dataset['name']}: {len(rows)} puntos ({dropped}) · {version}", file=sys.stderr)
 
-    sys.stdout.write(build_sql(registry, loads, args.mode, args.dry_run))
+    sys.stdout.write(build_sql(registry, loads, args.mode, args.dry_run, args.plain))
 
 
 if __name__ == "__main__":

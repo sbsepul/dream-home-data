@@ -125,6 +125,17 @@ class SqlTests(unittest.TestCase):
         self.assertIn("on conflict (dataset, source, source_ref, category) do update", sql)
         self.assertTrue(sql.rstrip().endswith("commit;"))
 
+    def test_plain_sql_uses_batched_inserts_without_psql_commands(self):
+        sql = loader.build_sql(self.registry, [self.load], "replace", dry_run=False, plain=True)
+        self.assertNotIn("\\set", sql)
+        self.assertNotIn("from stdin", sql)
+        self.assertIn(
+            "insert into amenity_places_staging (dataset, category, name, country_code, source, "
+            "source_ref, attributes, lng, lat) values\n  ('areas_verdes.geojson', 'parque', "
+            "'O''Higgins', 'CL', 'osm', 'way/1', '{}', -70.6, -33.4);",
+            sql,
+        )
+
     def test_upsert_never_deletes_and_dry_run_rolls_back(self):
         sql = loader.build_sql(self.registry, [self.load], "upsert", dry_run=True)
         self.assertNotIn("delete from public.amenity_places", sql)
