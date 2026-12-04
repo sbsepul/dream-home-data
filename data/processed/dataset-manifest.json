@@ -26,6 +26,42 @@
         "No se incluyen aún amenity=hospital|clinic|doctors de OSM: MINSAL ya es la fuente autoritativa para esos tipos.",
         "No hay dato de afluencia diaria, capacidad de personas ni cantidad de pacientes: ninguna fuente gratuita y sostenible lo provee (ver docs/implementation-plans/16-health-banks-commerce-poi-plan.md)."
       ]
+    },
+    "educacion.geojson": {
+      "fuentes": [
+        {
+          "nombre": "OpenStreetMap (Overpass API)",
+          "url_api": "https://overpass-api.de/api/interpreter",
+          "licencia": "ODbL 1.0",
+          "atribucion": "© OpenStreetMap contributors",
+          "cobertura": "Región Metropolitana (bbox fijo, ver RM_BBOX en fetch_overpass_pois.py)"
+        }
+      ],
+      "version": "osm-overpass:2026-12-01",
+      "checksum_sha256": "c36cf650197c15f19c92c4e1e411ed4f6ff10ff5bdded0da35d3a649bf0f1657",
+      "generado_en": "2026-12-01T22:26:09.860898+00:00",
+      "limitaciones": [
+        "OpenStreetMap no distingue dependencia, matrícula ni resultados: para eso está el perfil escolar de MINEDUC (DH-040).",
+        "Las sedes universitarias pueden aparecer como varios puntos si OSM las mapea con nombres distintos."
+      ]
+    },
+    "areas_verdes.geojson": {
+      "fuentes": [
+        {
+          "nombre": "OpenStreetMap (Overpass API)",
+          "url_api": "https://overpass-api.de/api/interpreter",
+          "licencia": "ODbL 1.0",
+          "atribucion": "© OpenStreetMap contributors",
+          "cobertura": "Región Metropolitana (bbox fijo, ver RM_BBOX en fetch_overpass_pois.py)"
+        }
+      ],
+      "version": "osm-overpass:2026-12-01",
+      "checksum_sha256": "d57a0dde55c0393da88ce7c6aa7881ed07b3452f3a275df4732f842cc42e3ab9",
+      "generado_en": "2026-12-01T22:27:03.248232+00:00",
+      "limitaciones": [
+        "Sólo áreas con nombre: las plazas sin nombre en OSM quedan fuera.",
+        "Un parque grande se representa por su centro; la distancia a su borde puede ser menor."
+      ]
     }
   }
 }
